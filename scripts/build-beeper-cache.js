@@ -17,7 +17,7 @@ const SAMPLE_MAP_OUT = path.join(ROOT, 'api', 'ay_sample_map.json');
 
 const CAP = parseInt(process.env.AY_CAP || '120', 10);
 
-globalThis.Z80 = require(path.join(ROOT, 'player', 'z80core.js'));
+globalThis.Z80 = require(path.join(ROOT, 'player', 'z80core_fixed.js'));
 const { AYReader } = require(path.join(ROOT, 'player', 'ay.js'));
 
 function walkAy(dir, out) {
