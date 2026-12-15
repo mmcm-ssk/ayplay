@@ -24,3 +24,8 @@
 .ayPlayer-auth-submit:hover{background:#00c8e0}
 .ayPlayer-auth-submit:disabled{opacity:.5;cursor:default}
 .ayPlayer-auth-error{color:#ff6a6a;font-size:12px;margin-bottom:10px;font-family:sans-serif}
+.ayPlayer-auth-info{color:#ffd24a;font-size:12px;margin-bottom:10px;font-family:sans-serif}
+
+/* Favorites belong to an account. Guests get no track stars, but the header
+   star stays visible and opens the sign-in prompt when clicked. */
+body.ayp-guest .ayPlayer-playlist-fav-star{display:none!important}
