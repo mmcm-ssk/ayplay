@@ -12,6 +12,7 @@ const APP_SHELL = [
   'player/ay.js?v=19',
   'player/ui/scope-ui.js?v=2',
   'player/ui/waveform-ui.js?v=4',
+  'player/ui/auth-ui.js?v=1',
   'player/ayPlayer.js?v=424',
   'init.js',
   'player/streamer.js',
