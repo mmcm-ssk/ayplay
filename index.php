@@ -9,6 +9,7 @@
  *
  *   /                       -> default homepage metadata
  *   /?track=chiptunes%2FAuthor%2FTrackName.pt3  -> track metadata
+ *   /?track=chiptunes%2FAuthor%2FFile.ay&sub=4 -> subsong metadata (1-based)
  *   /?track=42              -> track metadata by playlist index
  */
 
@@ -122,6 +123,8 @@ function ay_json_ld($value) {
 // ---------------------------------------------------------------------------
 
 $trackParam = isset($_GET['track']) ? (string)$_GET['track'] : '';
+$subParam = isset($_GET['sub']) ? trim((string)$_GET['sub']) : '';
+$subNum   = ($subParam !== '' && ctype_digit($subParam)) ? (int)$subParam : 0;
 $playlist = ay_load_playlist($root);
 $trackUrl = SITE_ORIGIN . '/';
 $isTrack = false;
@@ -144,15 +147,21 @@ if ($trackParam !== '' && !empty($playlist)) {
         $trackUrl = SITE_ORIGIN . '/?track=' . rawurlencode($urlFile);
         $author   = trim(isset($entry['author']) ? (string)$entry['author'] : '');
         $title    = trim(ay_track_title($entry));
+        $subLabel = '';
+        if ($subNum >= 1 && preg_match('/\.ay$/i', $urlFile)) {
+            $trackUrl .= '&sub=' . $subNum;
+            $subLabel = ' (субтрек ' . $subNum . ')';
+        }
+        $titleMeta = $title . $subLabel;
         $isTrack  = true;
 
         $meta['canonical']  = $trackUrl;
         $meta['og_url']     = $trackUrl;
         $meta['og_type']    = 'music.song';
-        $titleStr = ($author !== '' && strpos($title, $author) !== 0) ? $author . ' — ' . $title : $title;
+        $titleStr = ($author !== '' && strpos($titleMeta, $author) !== 0) ? $author . ' — ' . $titleMeta : $titleMeta;
         $meta['title']      = $titleStr;
         $meta['html_title'] = $titleStr . ' | AY Player';
-        $meta['description'] = 'Слушать ' . $title . ($author !== '' ? ' от ' . $author : '') .
+        $meta['description'] = 'Слушать ' . $titleMeta . ($author !== '' ? ' от ' . $author : '') .
             ' онлайн на AY Player. Chiptune музыка ZX Spectrum (AY/YM/OPN).';
         $meta['image']      = SITE_IMAGE;
 
@@ -160,7 +169,7 @@ if ($trackParam !== '' && !empty($playlist)) {
         $jsonLd[] = [
             '@context' => 'https://schema.org',
             '@type'    => 'MusicRecording',
-            'name'     => $title,
+            'name'     => $titleMeta,
             'byArtist' => ['@type' => 'MusicGroup', 'name' => $author !== '' ? $author : 'Unknown'],
             'url'      => $trackUrl,
             'inAlbum'  => ['@type' => 'Album', 'name' => 'AY Player chiptune collection'],
