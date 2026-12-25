@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ayp-v461';
+const CACHE_VERSION = 'ayp-v464';
 const BASE = self.location.pathname.replace(/\/sw\.js.*$/, '/');
 const APP_SHELL = [
   '',
@@ -8,16 +8,16 @@ const APP_SHELL = [
   'player/ayumi.js?v=17',
   'player/opn.js?v=1',
   'player/decoder-loader.js?v=1',
-  'player/z80core_fixed.js?v=5',
-  'player/ay.js?v=19',
+  'player/z80core_fixed.js?v=8',
+  'player/ay.js?v=23',
   'player/ui/scope-ui.js?v=2',
   'player/ui/waveform-ui.js?v=4',
   'player/ui/auth-ui.js?v=2',
-  'player/ayPlayer.js?v=427',
+  'player/ayPlayer.js?v=429',
   'init.js',
-  'player/streamer.js',
-  'player/processor.js?v=19',
-  'player/player_worklet.js',
+  'player/streamer.js?v=358',
+  'player/processor.js?v=350',
+  'player/player_worklet.js?v=358',
   'img/logo_ayplay.svg',
   'img/splash_1260x340.jpg'
 ].map(p => BASE + p);
