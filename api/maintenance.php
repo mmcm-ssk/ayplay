@@ -11,6 +11,9 @@ header('Pragma: no-cache');
 header('Expires: 0');
 
 $root = dirname(__DIR__);
-$flag = is_file($root . '/.maintenance') || is_file($root . '/maintenance.on');
+$flag = is_file($root . '/.maintenance')
+    || is_file($root . '/.maintenance.on')
+    || is_file($root . '/maintenance.on')
+    || is_file($root . '/maintenance.flag');
 header('X-AY-Maintenance: ' . ($flag ? '1' : '0'));
 echo json_encode(['maintenance' => $flag]);

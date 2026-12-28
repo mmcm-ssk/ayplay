@@ -5,7 +5,7 @@
 // every page request gets maintenance.html with HTTP 503. API/maintenance.php
 // is served separately and lets the page reload itself once the flag is gone.
 // ---------------------------------------------------------------------------
-if (is_file(__DIR__ . '/.maintenance') || is_file(__DIR__ . '/maintenance.on')) {
+if (is_file(__DIR__ . '/.maintenance') || is_file(__DIR__ . '/.maintenance.on') || is_file(__DIR__ . '/maintenance.on') || is_file(__DIR__ . '/maintenance.flag')) {
     http_response_code(503);
     header('Retry-After: 10');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
