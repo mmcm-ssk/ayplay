@@ -1,4 +1,27 @@
 <?php
+// ---------------------------------------------------------------------------
+// Maintenance mode
+// While a flag file exists in the site root (.maintenance or maintenance.on),
+// every page request gets maintenance.html with HTTP 503. API/maintenance.php
+// is served separately and lets the page reload itself once the flag is gone.
+// ---------------------------------------------------------------------------
+if (is_file(__DIR__ . '/.maintenance') || is_file(__DIR__ . '/maintenance.on')) {
+    http_response_code(503);
+    header('Retry-After: 10');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+    header('X-AY-Maintenance: 1');
+    header('Content-Type: text/html; charset=utf-8');
+    $ayMaintPage = __DIR__ . '/maintenance.html';
+    if (is_file($ayMaintPage)) {
+        readfile($ayMaintPage);
+    } else {
+        echo '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AY Player — обновление</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#001020;color:#24ff24;font-family:Tahoma,sans-serif;text-align:center;padding:20px;box-sizing:border-box"><div><h1 style="color:#fff">AY Player обновляется</h1><p>Мы обновляем файлы. Страница обновится автоматически.</p><script>(function p(){fetch(location.pathname+"?__ay_probe="+Date.now(),{cache:"no-store"}).then(function(r){if(r.ok&&!r.headers.get("X-AY-Maintenance"))location.reload();else setTimeout(p,3000)}).catch(function(){setTimeout(p,3000)})})();</script></div></body></html>';
+    }
+    exit;
+}
+
 /**
  * AY Player - Server-Side Rendering of SEO / OpenGraph tags.
  *

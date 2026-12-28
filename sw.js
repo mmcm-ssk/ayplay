@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ayp-v470';
+const CACHE_VERSION = 'ayp-v471';
 const BASE = self.location.pathname.replace(/\/sw\.js.*$/, '/');
 const APP_SHELL = [
   '',
@@ -52,6 +52,12 @@ self.addEventListener('fetch', (e) => {
   if (!/^https?:$/.test(url.protocol)) return;
   if (url.origin !== self.location.origin) return;
 
+  // Maintenance status: always live, never from cache
+  if (url.pathname === BASE + 'api/maintenance.php') {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }));
+    return;
+  }
+
   // Network-First для API
   if (url.pathname.startsWith(BASE + 'api/')) {
     e.respondWith(
@@ -60,6 +66,21 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE_VERSION).then(cache => cache.put(e.request, copy));
         return response;
       }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
+
+  // Network-First для навигации: во время обновления сайта (503 maintenance)
+  // показываем актуальный ответ сервера, офлайн — сохранённый index.
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then((response) => {
+        if (response.ok && !response.headers.get('X-AY-Maintenance')) {
+          const copy = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(BASE, copy));
+        }
+        return response;
+      }).catch(() => caches.match(BASE + 'index.html').then((r) => r || caches.match(BASE)))
     );
     return;
   }
