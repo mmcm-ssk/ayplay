@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'ayp-v492';
+const CACHE_VERSION = 'ayp-v494';
 const BASE = self.location.pathname.replace(/\/sw\.js.*$/, '/');
 const APP_SHELL = [
   '',
   'index.html',
-  'player/ayPlayer.css?v=372',
+  'player/ayPlayer.css?v=373',
   'player/pako_inflate.min.js?v=16',
   'player/ayumi.js?v=17',
   'player/opn.js?v=1',
@@ -13,7 +13,7 @@ const APP_SHELL = [
   'player/ui/scope-ui.js?v=2',
   'player/ui/waveform-ui.js?v=4',
   'player/ui/auth-ui.js?v=2',
-  'player/ayPlayer.js?v=446',
+  'player/ayPlayer.js?v=447',
   'init.js',
   'player/streamer.js?v=360',
   'player/processor.js?v=350',

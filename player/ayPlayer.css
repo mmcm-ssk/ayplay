@@ -64,3 +64,6 @@ body.ayp-guest .ayPlayer-pt3-btn{display:none!important}
 @media (width<=1024px){
 #menuPlaybackParams{display:none}
 }
+
+#menuPlaybackParams .ayPlayer-top-param-label{color:#00a8c0;opacity:.85}
+#menuPlaybackParams .ayPlayer-top-param-val{color:#00d8f0}
