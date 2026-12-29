@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'ayp-v494';
+const CACHE_VERSION = 'ayp-v495';
 const BASE = self.location.pathname.replace(/\/sw\.js.*$/, '/');
 const APP_SHELL = [
   '',
   'index.html',
-  'player/ayPlayer.css?v=373',
+  'player/ayPlayer.css?v=374',
   'player/pako_inflate.min.js?v=16',
   'player/ayumi.js?v=17',
   'player/opn.js?v=1',
@@ -19,7 +19,8 @@ const APP_SHELL = [
   'player/processor.js?v=350',
   'player/player_worklet.js?v=360',
   'img/logo_ayplay.svg',
-  'img/splash_1260x340.jpg'
+  'img/splash_1260x340.jpg',
+  'img/ayplayer_qr.png'
 ].map(p => BASE + p);
 
 self.addEventListener('install', (e) => {
