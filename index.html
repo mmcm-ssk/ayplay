@@ -25,9 +25,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="img/logo_ayplay.svg">
-    <link rel="preload" href="player/ayPlayer.css?v=360" as="style">
-    <link rel="preload" href="player/ayPlayer.js?v=436" as="script">
-    <link rel="stylesheet" href="player/ayPlayer.css?v=360">
+    <link rel="preload" href="player/ayPlayer.css?v=367" as="style">
+    <link rel="preload" href="player/ayPlayer.js?v=441" as="script">
+    <link rel="stylesheet" href="player/ayPlayer.css?v=367">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -106,7 +106,12 @@
         <div class="ayPlayer-modal-box">
             <button type="button" class="ayPlayer-modal-close" id="aboutModal_close">&times;</button>
             <div class="ayPlayer-modal-title">About</div>
-            <div class="ayPlayer-modal-text">AY Player &mdash; ZX Spectrum AY music player (PT3, VT2, PSG, FYM, STC, MTC).<br>Works online and offline (PWA).</div>
+            <div class="ayPlayer-modal-text">
+                AY Player &mdash; ZX Spectrum AY music player.
+                <div class="ayPlayer-modal-formats">Formats: PT3, PT2, PT1, VT2, PSG, FYM, STC, MTC, ASC, TFC, STP, PSC, FTC, SQT, FXM, SND, AY.</div>
+                Works online and offline (PWA).
+                <div class="ayPlayer-modal-updated">Updated: <span class="ayPlayer-options-updated-val">2026-12-28</span></div>
+            </div>
         </div>
     </div>
 
@@ -125,11 +130,11 @@
     <script src="player/ayumi.js?v=17" defer></script>
     <script src="player/opn.js?v=1" defer></script>
     <script src="player/decoder-loader.js?v=1" defer></script>
-    <script src="player/z80core_fixed.js?v=8" defer></script>
-    <script src="player/ay.js?v=23" defer></script>
+    <script src="player/z80core_fixed.js?v=9" defer></script>
+    <script src="player/ay.js?v=25" defer></script>
     <script src="player/ui/scope-ui.js?v=2" defer></script>
     <script src="player/ui/waveform-ui.js?v=4" defer></script>
-    <script src="player/ayPlayer.js?v=436" defer></script>
+    <script src="player/ayPlayer.js?v=441" defer></script>
     <script src="player/ui/auth-ui.js?v=2" defer></script>
     <script src="init.js" defer></script>
 </body>

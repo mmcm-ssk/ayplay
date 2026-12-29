@@ -1,0 +1,8 @@
+# AY Player - serve tracks from ZIP archives on the fly.
+# Requests for files that do not exist on disk (folder replaced by folder.zip)
+# are passed to _serve.php, which streams the entry from the archive.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.+)$ _serve.php [L,QSA]
+</IfModule>

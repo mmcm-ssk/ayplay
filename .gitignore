@@ -1,4 +1,6 @@
-chiptunes/
+chiptunes/*
+!chiptunes/.htaccess
+!chiptunes/_serve.php
 backup_2026-09-01/
 node_modules/
 sources/

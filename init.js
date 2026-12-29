@@ -1,4 +1,4 @@
-var LS_KEY = 'ayPlayer_playlist';
+var LS_KEY = 'ayPlayer_playlist_v2';
 var LS_TIME = 'ayPlayer_playlist_time';
 var CACHE_MAX_AGE = 86400000;
 var COUNTER_KEY = 'ayPlayer_counter_time';
@@ -73,6 +73,25 @@ var flagsEl = document.getElementById('countryFlags');
 var state = {visitCount: 0, flagsHtml: ''};
 
 loadStats();
+
+// Options dialog: "Updated: YYYY-MM-DD" comes from the newest file in player/
+// (api/player-date.php), so it changes by itself when the player is modified.
+// The static date in the markup is only a fallback if the request fails.
+function loadPlayerUpdated() {
+    fetch('api/player-date.php')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(d) {
+            if (!d || !d.ts) return;
+            var dt = new Date(d.ts * 1000);
+            if (isNaN(dt.getTime())) return;
+            var mm = dt.getMonth() + 1, dd = dt.getDate();
+            var text = dt.getFullYear() + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+            var els = document.querySelectorAll('.ayPlayer-options-updated-val');
+            for (var i = 0; i < els.length; i++) els[i].textContent = text;
+        })
+        .catch(function() {});
+}
+loadPlayerUpdated();
 
 function loadStats() {
     try {

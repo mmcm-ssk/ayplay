@@ -12,9 +12,40 @@ $beeperMap = is_file($beeperMapFile) ? (json_decode(file_get_contents($beeperMap
 $sampleMapFile = __DIR__ . '/ay_sample_map.json';
 $sampleMap = is_file($sampleMapFile) ? (json_decode(file_get_contents($sampleMapFile), true) ?: []) : [];
 
+// ---------------------------------------------------------------------------
+// Virtual files: folders in chiptunes/ may be stored as <folder>.zip archives.
+// Entries inside those archives are scanned as if they were real files: each
+// entry gets a virtual path (<real folder>/<entry>) registered here, and the
+// content helpers below read it from the archive instead of the filesystem.
+// chiptunes/_serve.php uses the same layout to stream a track on request.
+// ---------------------------------------------------------------------------
+$GLOBALS['_ayZipVirtual'] = []; // virtual path => [zipPath, entryName]
+$GLOBALS['_ayZipHandles'] = []; // zipPath => ZipArchive|null
+
+function _ay_zip_handle($zipPath) {
+    if (!array_key_exists($zipPath, $GLOBALS['_ayZipHandles'])) {
+        $zip = class_exists('ZipArchive') ? new ZipArchive() : null;
+        $GLOBALS['_ayZipHandles'][$zipPath] = ($zip && $zip->open($zipPath) === true) ? $zip : null;
+    }
+    return $GLOBALS['_ayZipHandles'][$zipPath];
+}
+
+function _ay_is_virtual($path) {
+    return isset($GLOBALS['_ayZipVirtual'][$path]);
+}
+
+function _ay_read_content($path) {
+    if (isset($GLOBALS['_ayZipVirtual'][$path])) {
+        $ref = $GLOBALS['_ayZipVirtual'][$path];
+        $zip = _ay_zip_handle($ref[0]);
+        return $zip ? $zip->getFromName($ref[1]) : false;
+    }
+    return @file_get_contents($path);
+}
+
 // Try writable location for cache
 $cacheDir = is_writable(__DIR__) ? __DIR__ : sys_get_temp_dir();
-$cacheFile = $cacheDir . '/ayPlayer_playlist' . ($action === 'all' ? '_all' : '') . '.cache.json';
+$cacheFile = $cacheDir . '/ayPlayer_playlist' . ($action === 'all' ? '_all' : '') . '.v2.cache.json';
 $cacheTsFile = $cacheDir . '/ayPlayer_playlist_ts';
 $beeperMapMtime = is_file($beeperMapFile) ? filemtime($beeperMapFile) : 0;
 $sampleMapMtime = is_file($sampleMapFile) ? filemtime($sampleMapFile) : 0;
@@ -59,15 +90,24 @@ function _isPt3Ts($name) {
 }
 
 function _detectPt3TsByContent($fullPath) {
-    if (!file_exists($fullPath) || filesize($fullPath) < 22) return 0;
-    // Read only the tail of the file: TS tags live in the last ~220 bytes.
-    $len = filesize($fullPath);
-    $start = max(0, $len - 260);
-    $fp = @fopen($fullPath, 'rb');
-    if (!$fp) return 0;
-    fseek($fp, $start);
-    $data = fread($fp, 260);
-    fclose($fp);
+    if (_ay_is_virtual($fullPath)) {
+        // Entry inside a ZIP archive: read the whole file and keep its tail.
+        $all = _ay_read_content($fullPath);
+        if ($all === false || strlen($all) < 22) return 0;
+        $len = strlen($all);
+        $start = max(0, $len - 260);
+        $data = substr($all, $start);
+    } else {
+        if (!file_exists($fullPath) || filesize($fullPath) < 22) return 0;
+        // Read only the tail of the file: TS tags live in the last ~220 bytes.
+        $len = filesize($fullPath);
+        $start = max(0, $len - 260);
+        $fp = @fopen($fullPath, 'rb');
+        if (!$fp) return 0;
+        fseek($fp, $start);
+        $data = fread($fp, 260);
+        fclose($fp);
+    }
     $dataLen = strlen($data);
 
     // Primary: check fixed footer at len - 22
@@ -103,6 +143,10 @@ function _detectPt3TsByContent($fullPath) {
 }
 
 function _detectFymTsByContent($fullPath) {
+    if (_ay_is_virtual($fullPath)) {
+        $all = _ay_read_content($fullPath);
+        return $all === false ? false : _detectFymTsByContentFull($all);
+    }
     if (!file_exists($fullPath)) return false;
     $data = file_get_contents($fullPath);
     if (strlen($data) < 9) return false;
@@ -159,16 +203,16 @@ function _guessChannelsFromName($file) {
 }
 
 function _detectVt2Chips($fullPath) {
-    if (!file_exists($fullPath) || !is_readable($fullPath)) return 1;
-    $content = file_get_contents($fullPath);
+    $content = _ay_read_content($fullPath);
+    if ($content === false) return 1;
     // VT2 is text format; count [MODULE] sections to determine chip count
     $count = preg_match_all('/^\[MODULE\]/mi', $content);
     return max(1, $count);
 }
 
 function _detectMtcChips($fullPath) {
-    if (!file_exists($fullPath) || !is_readable($fullPath)) return 1;
-    $data = file_get_contents($fullPath);
+    $data = _ay_read_content($fullPath);
+    if ($data === false) return 1;
     $len = strlen($data);
     if ($len < 8 || substr($data, 0, 4) !== 'MTC1') return 1;
     $chips = 0;
@@ -200,6 +244,23 @@ function _detectMtcChips($fullPath) {
     return max(1, $chips);
 }
 
+// AY (ZXAYEMUL) header: byte 16 holds (number of subsongs - 1).
+// Returned only for multi-subsong files so the player can show them as folders.
+function _detectAySubsongs($fullPath) {
+    if (_ay_is_virtual($fullPath)) {
+        $all = _ay_read_content($fullPath);
+        if ($all === false) return 1;
+        $data = substr($all, 0, 17);
+    } else {
+        $fp = @fopen($fullPath, 'rb');
+        if (!$fp) return 1;
+        $data = fread($fp, 17);
+        fclose($fp);
+    }
+    if (!is_string($data) || strlen($data) < 17 || substr($data, 0, 8) !== 'ZXAYEMUL') return 1;
+    return ord($data[16]) + 1;
+}
+
 function _guessChannelsWithContent($relative, $fullPath) {
     $ext = strtolower(substr($relative, -4));
     if ($ext === '.pt3') {
@@ -225,17 +286,116 @@ function _guessChannelsWithContent($relative, $fullPath) {
     return 3;
 }
 
-function _ay_scanDir($dir, $baseDir, $chiptunesDir = null, $parentAuthor = null) {
+// Expand a ZIP archive into a virtual folder listing (same shape as the items
+// array built by _ay_scanDir for a real directory).
+function _ay_zip_items($zipPath, $zipBase) {
+    $zip = _ay_zip_handle($zipPath);
+    if (!$zip) return [];
+    $entries = [];
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $st = $zip->statIndex($i);
+        if (!$st) continue;
+        $entry = str_replace('\\', '/', $st['name']);
+        if ($entry === '' || substr($entry, -1) === '/') continue;
+        $entries[] = $entry;
+    }
+    if (!$entries) return [];
+
+    // If every entry sits inside one top-level folder named like the archive
+    // (as produced by 7-Zip / Explorer "add folder to archive"), strip it.
+    $prefix = $zipBase . '/';
+    $wrapped = true;
+    foreach ($entries as $entry) {
+        if (strncmp($entry, $prefix, strlen($prefix)) !== 0) { $wrapped = false; break; }
+    }
+
+    // Ordered tree: insertion order is preserved (the packer writes entries
+    // in the same order the on-disk folder scan used to produce).
+    $tree = [];
+    foreach ($entries as $entry) {
+        if ($wrapped) $entry = substr($entry, strlen($prefix));
+        if (strncmp($entry, '__MACOSX/', 9) === 0) continue;
+        $parts = explode('/', $entry);
+        $valid = true;
+        foreach ($parts as $part) {
+            if ($part === '' || $part === '.' || $part === '..') { $valid = false; break; }
+        }
+        if (!$valid) continue;
+        if (end($parts) === '.DS_Store' || end($parts) === 'Thumbs.db') continue;
+        _ay_zip_insert($tree, $parts, $entry);
+    }
+    return _ay_zip_node_items($tree, $zipPath);
+}
+
+function _ay_zip_insert(&$node, $parts, $entry) {
+    $name = array_shift($parts);
+    if (!$parts) {
+        if (!isset($node[$name])) $node[$name] = ['kind' => 'file', 'entry' => $entry];
+        return;
+    }
+    if (!isset($node[$name])) $node[$name] = ['kind' => 'dir', 'children' => []];
+    if ($node[$name]['kind'] === 'dir') {
+        _ay_zip_insert($node[$name]['children'], $parts, $entry);
+    }
+}
+
+function _ay_zip_node_items($node, $zipPath) {
+    $items = [];
+    foreach ($node as $name => $child) {
+        if ($child['kind'] === 'dir') {
+            $items[] = ['name' => (string) $name, 'kind' => 'dir', 'items' => _ay_zip_node_items($child['children'], $zipPath)];
+        } else {
+            $items[] = ['name' => (string) $name, 'kind' => 'file', 'zip' => $zipPath, 'entry' => $child['entry']];
+        }
+    }
+    return $items;
+}
+
+function _ay_scanDir($dir, $baseDir, $chiptunesDir = null, $parentAuthor = null, $isRoot = null) {
+    if (!is_dir($dir)) return [];
+    if ($isRoot === null) $isRoot = $chiptunesDir !== null && realpath($dir) === realpath($chiptunesDir);
+    $names = scandir($dir);
+    if ($names === false) return [];
+    $items = [];
+    foreach ($names as $name) {
+        if ($name === '.' || $name === '..') continue;
+        $fullPath = $dir . '/' . $name;
+        if (is_dir($fullPath)) {
+            $items[] = ['name' => $name, 'kind' => 'dir', 'path' => $fullPath];
+        } elseif ($isRoot && substr($name, -4) === '.zip' && is_file($fullPath)) {
+            // Author folder stored as <folder>.zip: expose archive entries as that folder
+            $zipItems = _ay_zip_items($fullPath, substr($name, 0, -4));
+            if ($zipItems) $items[] = ['name' => substr($name, 0, -4), 'kind' => 'dir', 'items' => $zipItems];
+        } else {
+            $items[] = ['name' => $name, 'kind' => 'file', 'path' => $fullPath];
+        }
+    }
+    // A zip archive stands for the folder without its ".zip" suffix; re-sort
+    // by that virtual name so zipped folders keep the plain folder scan order.
+    usort($items, function ($a, $b) {
+        return strcmp($a['name'], $b['name']);
+    });
+    return _ay_scanItems($dir, $items, $baseDir, $chiptunesDir, $parentAuthor, $isRoot);
+}
+
+function _ay_scanItems($dir, $items, $baseDir, $chiptunesDir, $parentAuthor, $isRoot) {
     global $beeperMap, $sampleMap;
     $entries = [];
-    if (!is_dir($dir)) return $entries;
-    $items = scandir($dir);
     $fymFiles = [];
     $pt3Map = [];
     $sectionOverride = $parentAuthor ? basename($dir) : null;
-    $isRoot = $chiptunesDir !== null && realpath($dir) === realpath($chiptunesDir);
+    $author = $parentAuthor ?? basename($dir);
 
-    foreach ($items as $name) {
+    // Register all virtual (zip-stored) files of this folder up front
+    foreach ($items as $item) {
+        if ($item['kind'] === 'file' && isset($item['zip'])) {
+            $GLOBALS['_ayZipVirtual'][$dir . '/' . $item['name']] = [$item['zip'], $item['entry']];
+        }
+    }
+
+    foreach ($items as $item) {
+        if ($item['kind'] !== 'file') continue;
+        $name = $item['name'];
         if (substr($name, -4) === '.pt3') {
             $key = preg_replace('/[^a-z0-9]/', '', strtolower(substr($name, 0, -4)));
             $pt3Map[$key] = $name;
@@ -244,15 +404,20 @@ function _ay_scanDir($dir, $baseDir, $chiptunesDir = null, $parentAuthor = null)
         }
     }
 
-    $author = $parentAuthor ?? basename($dir);
     $handledPt3 = [];
-    foreach ($items as $name) {
-        if ($name === '.' || $name === '..') continue;
-        $fullPath = $dir . '/' . $name;
-        if (is_dir($fullPath)) {
+    foreach ($items as $item) {
+        $name = $item['name'];
+        if ($item['kind'] === 'dir') {
             $nextParent = $isRoot ? null : $author;
-            $entries = array_merge($entries, _ay_scanDir($fullPath, $baseDir, $chiptunesDir, $nextParent));
-        } elseif (substr($name, -4) === '.fym') {
+            if (isset($item['items'])) {
+                $entries = array_merge($entries, _ay_scanItems($dir . '/' . $name, $item['items'], $baseDir, $chiptunesDir, $nextParent, false));
+            } else {
+                $entries = array_merge($entries, _ay_scanDir($item['path'], $baseDir, $chiptunesDir, $nextParent, false));
+            }
+            continue;
+        }
+        $fullPath = $dir . '/' . $name;
+        if (substr($name, -4) === '.fym') {
             $relative = substr($fullPath, strlen($baseDir) + 1);
             $fymKey = preg_replace('/[^a-z0-9]/', '', strtolower(substr($name, 0, -4)));
             $entry = [
@@ -380,6 +545,8 @@ function _ay_scanDir($dir, $baseDir, $chiptunesDir = null, $parentAuthor = null)
                 'beeper' => $bAll,
                 'channels' => $bAll ? 1 : 3
             ];
+            $subsongs = _detectAySubsongs($fullPath);
+            if ($subsongs > 1) $entry['subsongs'] = $subsongs;
             if ($bSub !== null) $entry['beeperSub'] = $bSub;
             if ($sAll) $entry['sample'] = true;
             if ($sSub !== null) $entry['sampleSub'] = $sSub;
@@ -525,6 +692,14 @@ function _ay_scanDir($dir, $baseDir, $chiptunesDir = null, $parentAuthor = null)
 }
 
 $playlist = _ay_scanDir($chiptunesDir, realpath(__DIR__ . '/..'), $chiptunesDir);
+
+// Release archive handles opened during the scan
+foreach ($GLOBALS['_ayZipHandles'] as $zipHandle) {
+    if ($zipHandle instanceof ZipArchive) {
+        @$zipHandle->close();
+    }
+}
+$GLOBALS['_ayZipHandles'] = [];
 
 if ($action === 'all') {
     $result = ['entries' => $playlist];
