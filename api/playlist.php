@@ -43,13 +43,38 @@ function _ay_read_content($path) {
     return @file_get_contents($path);
 }
 
+// Maps may have been built from an older chiptunes/ folder layout, so a file
+// moved between sections can still be found by its basename. Only use the
+// basename fallback when every matching map entry has the same value.
+function _ay_map_lookup($map, $mapId, $relative) {
+    $relative = str_replace('\\', '/', $relative);
+    if (array_key_exists($relative, $map)) return $map[$relative];
+    if (!isset($GLOBALS['_ayMapBase'][$mapId])) {
+        $idx = [];
+        foreach ($map as $k => $v) {
+            $b = basename(str_replace('\\', '/', $k));
+            $idx[$b][] = $v;
+        }
+        $GLOBALS['_ayMapBase'][$mapId] = $idx;
+    }
+    $base = basename($relative);
+    if (!isset($GLOBALS['_ayMapBase'][$mapId][$base])) return null;
+    $vals = $GLOBALS['_ayMapBase'][$mapId][$base];
+    $first = $vals[0];
+    foreach ($vals as $v) {
+        if ($v !== $first) return null;
+    }
+    return $first;
+}
+
 // Try writable location for cache
 $cacheDir = is_writable(__DIR__) ? __DIR__ : sys_get_temp_dir();
 $cacheFile = $cacheDir . '/ayPlayer_playlist' . ($action === 'all' ? '_all' : '') . '.v2.cache.json';
 $cacheTsFile = $cacheDir . '/ayPlayer_playlist_ts';
 $beeperMapMtime = is_file($beeperMapFile) ? filemtime($beeperMapFile) : 0;
 $sampleMapMtime = is_file($sampleMapFile) ? filemtime($sampleMapFile) : 0;
-$mapsMtime = max($beeperMapMtime, $sampleMapMtime);
+$srcMtime = @filemtime(__FILE__) ?: 0;
+$mapsMtime = max($beeperMapMtime, $sampleMapMtime, $srcMtime);
 
 // Fast check: is cache valid? Compare newest mtime in chiptunes vs cache mtime
 function getNewestMtime($dir) {
@@ -520,8 +545,7 @@ function _ay_scanItems($dir, $items, $baseDir, $chiptunesDir, $parentAuthor, $is
             $entries[] = $entry;
         } elseif (substr($name, -3) === '.ay') {
             $relative = substr($fullPath, strlen($baseDir) + 1);
-            $bMap = isset($beeperMap[$relative]) ? $beeperMap[$relative]
-                  : (isset($beeperMap[str_replace('\\', '/', $relative)]) ? $beeperMap[str_replace('\\', '/', $relative)] : null);
+            $bMap = _ay_map_lookup($beeperMap, 'beeper', $relative);
             if (is_array($bMap)) {
                 $bSub = array_map(function ($v) { return $v ? 1 : 0; }, $bMap);
                 $bAll = count($bSub) > 0 && array_sum($bSub) === count($bSub);
@@ -529,8 +553,7 @@ function _ay_scanItems($dir, $items, $baseDir, $chiptunesDir, $parentAuthor, $is
                 $bSub = null;
                 $bAll = !empty($bMap);
             }
-            $sMap = isset($sampleMap[$relative]) ? $sampleMap[$relative]
-                  : (isset($sampleMap[str_replace('\\', '/', $relative)]) ? $sampleMap[str_replace('\\', '/', $relative)] : null);
+            $sMap = _ay_map_lookup($sampleMap, 'sample', $relative);
             if (is_array($sMap)) {
                 $sSub = array_map(function ($v) { return $v ? 1 : 0; }, $sMap);
                 $sAll = count($sSub) > 0 && array_sum($sSub) === count($sSub);

@@ -1,4 +1,4 @@
-var LS_KEY = 'ayPlayer_playlist_v2';
+var LS_KEY = 'ayPlayer_playlist_v3';
 var LS_TIME = 'ayPlayer_playlist_time';
 var CACHE_MAX_AGE = 86400000;
 var COUNTER_KEY = 'ayPlayer_counter_time';
