@@ -74,6 +74,9 @@ body.ayp-guest .ayPlayer-pt3-btn{display:none!important}
 .ayPlayer-about-qr{display:block;flex:0 0 auto;width:100px;padding:5px;background:#fff;border-radius:8px;line-height:0;box-shadow:0 0 0 1px #0080a0}
 .ayPlayer-about-qr:hover{box-shadow:0 0 0 1px #00d8f0,0 0 14px rgba(0,216,240,.35)}
 .ayPlayer-about-qr img{display:block;width:100%;height:auto}
+
+/* .ay subsong folders use the standard folder color, not the yellow subsong highlight */
+.ayPlayer-playlist-item-parent .ayPlayer-playlist-item-name.ayPlayer-playlist-name-sub{color:inherit}
 @media (width<=640px){
 .ayPlayer-about-body{gap:10px}
 .ayPlayer-about-qr{width:84px;padding:4px}
