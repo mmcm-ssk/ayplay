@@ -1,9 +1,9 @@
-const CACHE_VERSION = 'ayp-v491';
+const CACHE_VERSION = 'ayp-v492';
 const BASE = self.location.pathname.replace(/\/sw\.js.*$/, '/');
 const APP_SHELL = [
   '',
   'index.html',
-  'player/ayPlayer.css?v=371',
+  'player/ayPlayer.css?v=372',
   'player/pako_inflate.min.js?v=16',
   'player/ayumi.js?v=17',
   'player/opn.js?v=1',
@@ -101,7 +101,7 @@ self.addEventListener('fetch', (e) => {
 
   // Stale-While-Revalidate для App Shell (игнорируем ?v= параметры)
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((cached) => {
+    caches.match(e.request).then((cached) => {
       const fetchPromise = fetch(e.request).then((response) => {
         if (response.ok) {
           const clone = response.clone();

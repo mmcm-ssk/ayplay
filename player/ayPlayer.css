@@ -61,8 +61,6 @@ body.ayp-guest .ayPlayer-pt3-btn{display:none!important}
 #menuPlaybackParams{min-width:0;margin-right:auto;color:#00a8c0;opacity:.85;font-size:12px;line-height:1.4;font-family:sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #siteMenuLinks{display:flex;align-items:center;gap:18px;flex-shrink:0}
 #menuAccountArea{margin-left:0}
-@media (width<=640px){
-#siteMenu{flex-wrap:wrap;gap:4px 12px;padding:4px 8px}
-#menuPlaybackParams{flex-basis:100%;white-space:normal;font-size:11px}
-#siteMenuLinks{margin-left:auto}
+@media (width<=1024px){
+#menuPlaybackParams{display:none}
 }
