@@ -55,3 +55,14 @@ body.ayp-guest .ayPlayer-pt3-btn{display:none!important}
 .ayPlayer.is-wave-off .ayPlayer-timeline .ayPlayer-trackTotalTime{display:none}
 .ayPlayer.is-wave-off .ayPlayer-seekbar{height:8px;margin:0}
 }
+
+/* --- Top bar: playback parameters left, site menu right-aligned --- */
+#siteMenu{width:100%;box-sizing:border-box;justify-content:flex-end}
+#menuPlaybackParams{min-width:0;margin-right:auto;color:#00a8c0;opacity:.85;font-size:12px;line-height:1.4;font-family:sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#siteMenuLinks{display:flex;align-items:center;gap:18px;flex-shrink:0}
+#menuAccountArea{margin-left:0}
+@media (width<=640px){
+#siteMenu{flex-wrap:wrap;gap:4px 12px;padding:4px 8px}
+#menuPlaybackParams{flex-basis:100%;white-space:normal;font-size:11px}
+#siteMenuLinks{margin-left:auto}
+}

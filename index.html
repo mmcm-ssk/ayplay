@@ -25,9 +25,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="img/logo_ayplay.svg">
-    <link rel="preload" href="player/ayPlayer.css?v=370" as="style">
-    <link rel="preload" href="player/ayPlayer.js?v=445" as="script">
-    <link rel="stylesheet" href="player/ayPlayer.css?v=370">
+    <link rel="preload" href="player/ayPlayer.css?v=371" as="style">
+    <link rel="preload" href="player/ayPlayer.js?v=446" as="script">
+    <link rel="stylesheet" href="player/ayPlayer.css?v=371">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -58,12 +58,15 @@
 </head>
 <body class="ayp-guest">
     <nav id="siteMenu">
-        <a href="#" id="menuAbout">about</a>
-        <a href="#" id="menuHelp">help</a>
-        <span id="menuAccountArea">
-            <a href="#" id="menuNick" style="display:none"></a>
-            <a href="#" id="menuLogout" style="display:none">logout</a>
-            <a href="#" id="menuLogin">login</a>
+        <span id="menuPlaybackParams"></span>
+        <span id="siteMenuLinks">
+            <a href="#" id="menuAbout">about</a>
+            <a href="#" id="menuHelp">help</a>
+            <span id="menuAccountArea">
+                <a href="#" id="menuNick" style="display:none"></a>
+                <a href="#" id="menuLogout" style="display:none">logout</a>
+                <a href="#" id="menuLogin">login</a>
+            </span>
         </span>
     </nav>
     <div id="player"></div>
@@ -134,7 +137,7 @@
     <script src="player/ay.js?v=25" defer></script>
     <script src="player/ui/scope-ui.js?v=2" defer></script>
     <script src="player/ui/waveform-ui.js?v=4" defer></script>
-    <script src="player/ayPlayer.js?v=445" defer></script>
+    <script src="player/ayPlayer.js?v=446" defer></script>
     <script src="player/ui/auth-ui.js?v=2" defer></script>
     <script src="init.js" defer></script>
 </body>
