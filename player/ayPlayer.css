@@ -13,7 +13,7 @@
 .ayPlayer-modal-box{position:relative}
 .ayPlayer-modal-title{color:#00d0e0;font-size:14px;font-weight:bold;margin-bottom:10px;font-family:sans-serif}
 .ayPlayer-modal-text{color:#a8d0d8;font-size:12px;line-height:1.55;font-family:sans-serif}
-#aboutModal .ayPlayer-modal-box{width:min(92vw,440px)}
+#aboutModal .ayPlayer-modal-box{width:min(92vw,520px)}
 .ayPlayer-modal-formats{margin:10px 0;color:#c8e8ee;line-height:1.6}
 .ayPlayer-modal-updated{margin-top:12px;padding-top:10px;border-top:1px solid #003850;color:#00c0d0;opacity:.75;font-size:11px;letter-spacing:.5px}
 .ayPlayer-auth-tabs{display:flex;gap:6px;margin-bottom:14px}
@@ -69,6 +69,12 @@ body.ayp-guest .ayPlayer-pt3-btn{display:none!important}
 #menuPlaybackParams .ayPlayer-top-param-val{color:#00d8f0}
 
 /* --- About modal: Telegram QR --- */
-.ayPlayer-about-qr{display:block;width:170px;max-width:55%;margin:14px auto 0;padding:6px;background:#fff;border-radius:10px;line-height:0;box-shadow:0 0 0 1px #0080a0}
+.ayPlayer-about-body{display:flex;align-items:flex-start;gap:16px}
+.ayPlayer-about-body .ayPlayer-modal-text{flex:1;min-width:0}
+.ayPlayer-about-qr{display:block;flex:0 0 auto;width:100px;padding:5px;background:#fff;border-radius:8px;line-height:0;box-shadow:0 0 0 1px #0080a0}
 .ayPlayer-about-qr:hover{box-shadow:0 0 0 1px #00d8f0,0 0 14px rgba(0,216,240,.35)}
 .ayPlayer-about-qr img{display:block;width:100%;height:auto}
+@media (width<=640px){
+.ayPlayer-about-body{gap:10px}
+.ayPlayer-about-qr{width:84px;padding:4px}
+}
